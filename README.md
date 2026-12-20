@@ -164,7 +164,7 @@ Deploy backend and frontend together, every time. Vercel only deploys the fronte
    | `ADMIN_PIN` | Admin panel PIN (required, no default) |
    | `RESEND_API_KEY` | Transactional email |
 
-   The AI agents and the Instagram, WhatsApp, push and Google sign-in integrations read further backend variables (see the `Env:` comments at the top of each file in `convex/`). Each feature switches itself off when its variables are missing. `TODO(Juan): add those variable names to .env.example so this table can list them.`
+   The AI agents and the Instagram, WhatsApp, push and Google sign-in integrations read further backend variables (see the `Env:` comments at the top of each file in `convex/`). Each feature switches itself off when its variables are missing.
 
 3. **Frontend:** `vercel --prod`, or connect the repo in Vercel (build command `bun run build`, output `dist`). Set `VITE_CONVEX_URL` and `VITE_MP_PUBLIC_KEY` in Vercel. `VITE_CONVEX_SITE_URL` is only needed locally.
 4. **Verify:** `bun run build && bun run preview` before pushing.
@@ -191,13 +191,13 @@ What the code and config evidence:
 - **Operational automation:** 24 scheduled jobs (`convex/crons.ts`) over 59 tables (`convex/schema.ts`).
 - **Quality tracking:** an internal audit tracker (129 items, 107 fixed at last update) and two security patch rounds, kept in the private repo.
 
-Usage and business metrics:
+Usage (production data, December 2026; seed, test and team accounts excluded):
 
-- `TODO(Juan): registered owners and sitters (with date)`
-- `TODO(Juan): partner businesses listed`
-- `TODO(Juan): bookings / first transactions`
-- `TODO(Juan): DMs and tickets handled by the agents, and share escalated to a person`
-- `TODO(Juan): Play Store and App Store availability (countries, release dates)`
+- **~400 registered users** (402 on 16 Dec 2026; accounts can hold both roles: 192 owners, 299 sitters).
+- **~20 partner businesses** (pet shops, vets, groomers) listed as allies.
+- **Bookings:** early stage. The first real booking has been completed; most booking attempts so far were cancelled before confirmation, which is the current focus.
+- **Agents:** the Instagram, WhatsApp and support agents answer inbound messages around the clock and hand off to a person when they can't resolve the request.
+- **Stores:** live on Google Play (Argentina and Uruguay) and the App Store (Argentina).
 
 ## Limitations and roadmap
 
