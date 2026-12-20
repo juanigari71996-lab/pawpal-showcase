@@ -1,0 +1,49 @@
+/* ============================================================
+   PAWPAL DESIGN SYSTEM — TOKENS
+   ============================================================
+   Source of truth for the premium redesign.
+   Replicated from DESIGN_REFERENCE_home_2.html.
+   Import this file ONCE in index.css — tokens cascade globally.
+   ============================================================ */
+
+:root {
+  /* ── Backgrounds ─────────────────────────────────────────────
+     Color comes from PHOTOS, not from backgrounds.
+     Backgrounds are neutral and flat.                          */
+  --pw-bg-white: #FFFFFF;
+  --pw-bg-dark: #04241C;
+  --pw-bg-green: #006B54;
+
+  /* ── Accents (use sparingly) ─────────────────────────────── */
+  --pw-cream: #F5EFE0;
+  --pw-mint: #7BE8C4;
+
+  /* ── Text ────────────────────────────────────────────────── */
+  --pw-ink: #14140F;
+  --pw-ink-soft: #6B6B63;
+  --pw-on-dark: #FFFFFF;
+  --pw-on-dark-soft: rgba(255, 255, 255, 0.68);
+
+  /* ── Surfaces ────────────────────────────────────────────── */
+  --pw-surface: #F1EFE8;
+  --pw-line: rgba(0, 0, 0, 0.08);
+  --pw-line-dark: rgba(255, 255, 255, 0.12);
+
+  /* ── Radii (few, consistent) ─────────────────────────────── */
+  --pw-r-card: 20px;
+  --pw-r-pill: 9999px;
+  --pw-r-chip: 12px;
+
+  /* ── Spacing (multiples of 4) ────────────────────────────── */
+  --pw-s2: 8px;
+  --pw-s3: 12px;
+  --pw-s4: 16px;
+  --pw-s5: 20px;
+  --pw-s6: 24px;
+  --pw-s8: 32px;
+  --pw-s10: 40px;
+  --pw-s12: 48px;
+
+  /* ── Typography ──────────────────────────────────────────── */
+  --pw-font: 'Satoshi', system-ui, -apple-system, sans-serif;
+}

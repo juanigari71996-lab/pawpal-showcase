@@ -1,0 +1,138 @@
+{
+  "buildCommand": "bun run build",
+  "installCommand": "bun install",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/app",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*(Instagram|FBAN|FBAV|FB_IAB).*" }],
+      "destination": "/bienvenido?utm_source=instagram&utm_medium=social&utm_campaign=ig-bio",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).* OS ([1-9]|1[0-4])_[0-9].*" }],
+      "destination": "/bienvenido?utm_source=instagram&utm_medium=social&utm_campaign=ig-bio",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*" }],
+      "destination": "https://apps.apple.com/app/id6830176491?pt=129732897&ct=ig-bio&mt=8",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*Android.*" }],
+      "destination": "https://play.google.com/store/apps/details?id=lat.pawpal.app&referrer=utm_source%3Dinstagram%26utm_medium%3Dsocial%26utm_campaign%3Dig-bio",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/bienvenido?utm_source=instagram&utm_medium=social&utm_campaign=ig-bio",
+      "permanent": false
+    },
+    {
+      "source": "/app/:campana",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*(Instagram|FBAN|FBAV|FB_IAB).*" }],
+      "destination": "/bienvenido?utm_source=app&utm_medium=link&utm_campaign=:campana",
+      "permanent": false
+    },
+    {
+      "source": "/app/:campana",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).* OS ([1-9]|1[0-4])_[0-9].*" }],
+      "destination": "/bienvenido?utm_source=app&utm_medium=link&utm_campaign=:campana",
+      "permanent": false
+    },
+    {
+      "source": "/app/:campana",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*" }],
+      "destination": "https://apps.apple.com/app/id6830176491?pt=129732897&ct=:campana&mt=8",
+      "permanent": false
+    },
+    {
+      "source": "/app/:campana",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*Android.*" }],
+      "destination": "https://play.google.com/store/apps/details?id=lat.pawpal.app&referrer=utm_source%3Dapp%26utm_medium%3Dlink%26utm_campaign%3D:campana",
+      "permanent": false
+    },
+    {
+      "source": "/app/:campana",
+      "destination": "/bienvenido?utm_source=app&utm_medium=link&utm_campaign=:campana",
+      "permanent": false
+    },
+    {
+      "source": "/qr",
+      "destination": "/bienvenido?utm_source=afiche&utm_medium=qr",
+      "permanent": false
+    },
+    {
+      "source": "/qr/premium-bases",
+      "destination": "/competencia?utm_source=instagram&utm_medium=social&utm_campaign=premium-bases",
+      "permanent": false
+    },
+    {
+      "source": "/qr/volante-duenos",
+      "destination": "/explorar?utm_source=afiche&utm_medium=qr&utm_campaign=volante-duenos",
+      "permanent": false
+    },
+    {
+      "source": "/qr/:afiche",
+      "destination": "/bienvenido?utm_source=afiche&utm_medium=qr&utm_campaign=:afiche",
+      "permanent": false
+    },
+    {
+      "source": "/ad",
+      "destination": "/bienvenido?utm_source=instagram&utm_medium=ad",
+      "permanent": false
+    },
+    {
+      "source": "/ad/:pieza",
+      "destination": "/bienvenido?utm_source=instagram&utm_medium=ad&utm_campaign=:pieza",
+      "permanent": false
+    },
+    {
+      "source": "/r/:pieza",
+      "destination": "/explorar?utm_source=instagram&utm_medium=social&utm_campaign=:pieza",
+      "permanent": false
+    },
+    {
+      "source": "/c/:pieza",
+      "destination": "/signup/sitter?utm_source=instagram&utm_medium=social&utm_campaign=:pieza",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(), geolocation=(self), payment=()"
+        }
+      ]
+    }
+  ]
+}

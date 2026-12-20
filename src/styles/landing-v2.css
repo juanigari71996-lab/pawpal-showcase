@@ -1,0 +1,362 @@
+/* ============================================================
+   PAWPAL LANDING V2 — Component styles
+   ============================================================
+   Replicates DESIGN_REFERENCE_home_2.html exactly.
+   Uses --pw-* tokens from design-tokens.css.
+   ============================================================ */
+
+/* ── Typography (confident, negative tracking, weight 500 max) ── */
+
+.pw-display {
+  font-family: var(--pw-font);
+  font-size: 44px;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+.pw-h2 {
+  font-family: var(--pw-font);
+  font-size: 30px;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.pw-kicker {
+  font-family: var(--pw-font);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.pw-lead {
+  font-family: var(--pw-font);
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.pw-meta {
+  font-family: var(--pw-font);
+  font-size: 13px;
+  color: var(--pw-ink-soft);
+  font-weight: 400;
+}
+
+/* ── Buttons (pill, uniform height) ───────────────────────────── */
+
+.pw-btn {
+  height: 46px;
+  padding: 0 24px;
+  border-radius: var(--pw-r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pw-font);
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  gap: 8px;
+  transition: opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pw-btn:active {
+  opacity: 0.85;
+}
+
+/* Only apply hover on devices that support it (not touch) */
+@media (hover: hover) {
+  .pw-btn:hover {
+    opacity: 0.9;
+  }
+}
+
+.pw-btn-light {
+  background: var(--pw-bg-white);
+  color: var(--pw-bg-dark);
+}
+
+.pw-btn-dark {
+  background: var(--pw-ink);
+  color: #fff;
+}
+
+.pw-btn-green {
+  background: var(--pw-bg-green);
+  color: var(--pw-cream);
+}
+
+.pw-btn-ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 0.5px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* ── Sections — SHARP tone cuts (no gradient transition) ──────── */
+
+.pw-sec-dark,
+.pw-sec-light {
+  padding: var(--pw-s10) var(--pw-s5);
+}
+
+.pw-sec-dark {
+  background: var(--pw-bg-dark);
+  color: var(--pw-on-dark);
+}
+
+/* Subtle paw print texture on the hero (first dark section) */
+.pw-sec-dark.pw-hero-section {
+  position: relative;
+  overflow: hidden;
+}
+.pw-sec-dark.pw-hero-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%23FFFFFF'%3E%3C!-- Main pad: wide oval --%3E%3Cellipse cx='45' cy='58' rx='15' ry='12'/%3E%3C!-- Toe 1 (left outer): tilted --%3E%3Cellipse cx='23' cy='42' rx='6.5' ry='8.5' transform='rotate(-20 23 42)'/%3E%3C!-- Toe 2 (left inner) --%3E%3Cellipse cx='35' cy='34' rx='6' ry='8' transform='rotate(-8 35 34)'/%3E%3C!-- Toe 3 (right inner) --%3E%3Cellipse cx='55' cy='34' rx='6' ry='8' transform='rotate(8 55 34)'/%3E%3C!-- Toe 4 (right outer): tilted --%3E%3Cellipse cx='67' cy='42' rx='6.5' ry='8.5' transform='rotate(20 67 42)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 90px 90px;
+}
+
+.pw-sec-light {
+  background: var(--pw-bg-white);
+  color: var(--pw-ink);
+}
+
+/* ── Hero photo ──────────────────────────────────────────────── */
+
+.pw-hero-photo {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: var(--pw-r-card);
+  margin-top: var(--pw-s6);
+  display: block;
+}
+
+/* ── Service grid ────────────────────────────────────────────── */
+
+.pw-service-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pw-s3);
+  margin-top: var(--pw-s6);
+}
+
+.pw-service {
+  border-radius: var(--pw-r-card);
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  align-items: flex-end;
+  padding: var(--pw-s4);
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: none;
+  text-align: left;
+}
+
+.pw-service img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+@media (hover: hover) {
+  .pw-service:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.pw-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 55%);
+  pointer-events: none;
+}
+
+.pw-service-label {
+  position: relative;
+  color: #fff;
+}
+
+.pw-service-label b {
+  font-family: var(--pw-font);
+  font-size: 18px;
+  font-weight: 500;
+  display: block;
+  letter-spacing: -0.01em;
+}
+
+.pw-service-label span {
+  font-family: var(--pw-font);
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* ── Sitter cards ────────────────────────────────────────────── */
+
+.pw-sitter {
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid var(--pw-line-dark);
+  border-radius: var(--pw-r-card);
+  padding: var(--pw-s4);
+  display: flex;
+  align-items: center;
+  gap: var(--pw-s4);
+  margin-bottom: var(--pw-s3);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+}
+
+@media (hover: hover) {
+  .pw-sitter:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.pw-sitter-ph {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pw-sitter-initial {
+  background: var(--pw-bg-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pw-cream);
+  font-family: var(--pw-font);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.pw-sitter-name {
+  font-family: var(--pw-font);
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw-sitter-sub {
+  font-family: var(--pw-font);
+  font-size: 13px;
+  color: var(--pw-on-dark-soft);
+  margin-top: 2px;
+}
+
+.pw-sitter-rate {
+  margin-left: auto;
+  font-family: var(--pw-font);
+  font-size: 15px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* ── Mobile breathing room ───────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .pw-display {
+    font-size: 48px;
+  }
+
+  .pw-h2 {
+    font-size: 34px;
+  }
+
+  .pw-lead {
+    font-size: 18px;
+  }
+
+  .pw-meta {
+    font-size: 14px;
+  }
+
+  .pw-kicker {
+    font-size: 12px;
+  }
+
+  .pw-hero-photo {
+    height: 280px;
+  }
+
+  .pw-sitter-name {
+    font-size: 17px;
+  }
+
+  .pw-sitter-sub {
+    font-size: 14px;
+  }
+
+  .pw-service-label b {
+    font-size: 20px;
+  }
+
+  .pw-service-label span {
+    font-size: 13px;
+  }
+
+  .pw-btn {
+    height: 50px;
+    padding: 0 28px;
+    font-size: 16px;
+  }
+}
+
+/* ── Responsive (desktop) ────────────────────────────────────── */
+
+@media (min-width: 768px) {
+  .pw-sec-dark,
+  .pw-sec-light {
+    padding: var(--pw-s12) var(--pw-s8);
+  }
+
+  .pw-display {
+    font-size: 56px;
+  }
+
+  .pw-h2 {
+    font-size: 38px;
+  }
+
+  .pw-hero-photo {
+    height: 420px;
+  }
+
+  .pw-service-grid {
+    gap: var(--pw-s4);
+  }
+}
+
+/* Max-width container for desktop — centers content */
+@media (min-width: 1024px) {
+  .pw-sec-dark,
+  .pw-sec-light {
+    padding-left: calc((100% - 960px) / 2);
+    padding-right: calc((100% - 960px) / 2);
+  }
+}

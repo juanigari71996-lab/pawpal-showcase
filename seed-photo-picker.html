@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawPal — Elegir fotos de seeds</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #f5f5f3; padding: 24px; max-width: 900px; margin: 0 auto; }
+h1 { font-size: 24px; font-weight: 500; margin-bottom: 8px; }
+p.sub { color: #666; font-size: 14px; margin-bottom: 32px; }
+.seed { border: 1px solid #ddd; border-radius: 16px; background: #fff; padding: 20px; margin-bottom: 16px; }
+.seed-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.seed-header img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #eee; }
+.seed-header .name { font-weight: 600; font-size: 15px; }
+.seed-header .email { font-size: 12px; color: #999; }
+.label-current { font-size: 11px; color: #999; margin-bottom: 4px; }
+.candidates { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.candidate { position: relative; cursor: pointer; border: 3px solid transparent; border-radius: 12px; overflow: hidden; transition: border-color 0.15s; }
+.candidate:hover { border-color: #aaa; }
+.candidate.selected { border-color: #006B54; }
+.candidate img { width: 100px; height: 100px; object-fit: cover; display: block; }
+.candidate .check { position: absolute; top: 4px; right: 4px; background: #006B54; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: none; align-items: center; justify-content: center; font-size: 14px; }
+.candidate.selected .check { display: flex; }
+#output { margin-top: 32px; background: #04241C; color: #7BE8C4; padding: 20px; border-radius: 12px; font-family: monospace; font-size: 13px; white-space: pre-wrap; display: none; }
+button#export { margin-top: 16px; background: #006B54; color: #fff; border: none; padding: 12px 28px; border-radius: 9999px; font-size: 15px; font-weight: 500; cursor: pointer; }
+button#export:hover { background: #005844; }
+</style>
+</head>
+<body>
+<h1>PawPal — Elegir fotos de cuidadores seed</h1>
+<p class="sub">Clickeá UNA foto por cuidador. Al final, copiá el resultado y pegáselo a Claude.</p>
+
+<div id="seeds"></div>
+
+<button id="export" onclick="exportChoices()">Generar lista de elecciones</button>
+<div id="output"></div>
+
+<script>
+const seeds = [
+  { name: "Valentina García", email: "valentina.garcia@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1546961342-ea5f71b193f3?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1558898479-33c0057a5d12?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Matías López", email: "matias.lopez@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1552058544-f2b08422138a?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1618641986557-1ecd230959aa?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1542909168-180c6fdfa8e4?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Camila Fernández", email: "camila.fernandez@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1557862921-37829c790f19?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Santiago Rodríguez", email: "santiago.rodriguez@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1583195764036-6dc248ac07d9?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Luciana González", email: "luciana.gonzalez@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1557296387-5358ad7997bb?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Nicolás Martínez", email: "nicolas.martinez@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1463453091185-61582044d556?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1519058082700-08a0b56da9b4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Martina Pérez", email: "martina.perez@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1514315384763-ba401779410f?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1548142813-c348350df52b?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Franco Torres", email: "franco.torres@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1548372290-8d01b6c8e78c?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Sofía Díaz", email: "sofia.diaz@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1496440737103-cd596325d314?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1554151228-14d9def656e4?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Agustín Ruiz", email: "agustin.ruiz@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1556157382-97eda2d62296?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1537511446984-935f663eb1f4?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Florencia Morales", email: "florencia.morales@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1502767089025-6572583495f9?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1557296387-5358ad7997bb?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1499952127939-9bbf5af6c51c?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1485875437071-bb711905f5eb?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Sebastián Suárez", email: "sebastian.suarez@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1463453091185-61582044d556?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1528892952291-009c663ce843?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1545167622-3a6ac756afa4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Rocío Castro", email: "rocio.castro@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1546961342-ea5f71b193f3?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Lucas Romero", email: "lucas.romero@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1519058082700-08a0b56da9b4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1557862921-37829c790f19?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Belén Herrera", email: "belen.herrera@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Tomás Vargas", email: "tomas.vargas@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1548372290-8d01b6c8e78c?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1583195764036-6dc248ac07d9?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1556157382-97eda2d62296?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1542909168-180c6fdfa8e4?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Carolina Molina", email: "carolina.molina@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1548142813-c348350df52b?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1502767089025-6572583495f9?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1485875437071-bb711905f5eb?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1558898479-33c0057a5d12?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Gonzalo Ríos", email: "gonzalo.rios@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1537511446984-935f663eb1f4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1528892952291-009c663ce843?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Daniela Méndez", email: "daniela.mendez@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1514315384763-ba401779410f?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1496440737103-cd596325d314?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1554151228-14d9def656e4?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Facundo Silva", email: "facundo.silva@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1552058544-f2b08422138a?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1618641986557-1ecd230959aa?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Elena Flores", email: "elena.flores@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1530785602389-07594beb8b73?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Leandro Benítez", email: "leandro.benitez@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1545167622-3a6ac756afa4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1548372290-8d01b6c8e78c?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Fernanda Ortega", email: "fernanda.ortega@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1499952127939-9bbf5af6c51c?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1546961342-ea5f71b193f3?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1558898479-33c0057a5d12?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Ezequiel Jiménez", email: "ezequiel.jimenez@seed.pawpal.com", gender: "M",
+    current: "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1519058082700-08a0b56da9b4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1537511446984-935f663eb1f4?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1583195764036-6dc248ac07d9?w=200&h=200&fit=crop&crop=face",
+    ]},
+  { name: "Guadalupe Rojas", email: "guadalupe.rojas@seed.pawpal.com", gender: "F",
+    current: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=200&h=200&fit=crop&crop=face",
+    candidates: [
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1502767089025-6572583495f9?w=200&h=200&fit=crop&crop=face",
+      "https://images.unsplash.com/photo-1485875437071-bb711905f5eb?w=200&h=200&fit=crop&crop=face",
+    ]},
+];
+
+const choices = {};
+
+function render() {
+  const container = document.getElementById('seeds');
+  container.innerHTML = seeds.map((s, i) => `
+    <div class="seed">
+      <div class="seed-header">
+        <img src="${s.current}" alt="${s.name}">
+        <div>
+          <div class="name">${s.name}</div>
+          <div class="email">${s.email}</div>
+        </div>
+      </div>
+      <div class="label-current">Foto actual ↑ — Candidatas ↓</div>
+      <div class="candidates">
+        ${s.candidates.map((url, j) => `
+          <div class="candidate ${choices[s.email] === url ? 'selected' : ''}" onclick="choose('${s.email}', '${url}')">
+            <img src="${url}" loading="lazy">
+            <div class="check">✓</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function choose(email, url) {
+  choices[email] = url;
+  render();
+}
+
+function exportChoices() {
+  const lines = seeds.map(s => {
+    const chosen = choices[s.email];
+    return chosen
+      ? `${s.email} → ${chosen}`
+      : `${s.email} → (sin elegir)`;
+  }).join('\n');
+  const out = document.getElementById('output');
+  out.style.display = 'block';
+  out.textContent = lines;
+}
+
+render();
+</script>
+</body>
+</html>

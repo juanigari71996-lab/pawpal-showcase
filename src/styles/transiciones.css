@@ -1,0 +1,171 @@
+/*
+ * Transiciones de detalle (16/12). Todo con transform, opacity o máscaras cortas,
+ * sin librerías: no suma JS pesado y corre en la GPU.
+ * Con "reducir movimiento" activado en el teléfono, se apagan (bloque final).
+ */
+
+/* En la capa components: las clases de Tailwind de cada elemento siguen mandando */
+@layer components {
+  /* 1) Switch que se estira al deslizar y aterriza redondo */
+  [data-slot="switch"][data-moved][data-state="checked"] > [data-slot="switch-thumb"] {
+    animation: pp-squash-on 260ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  [data-slot="switch"][data-moved][data-state="unchecked"] > [data-slot="switch-thumb"] {
+    animation: pp-squash-off 260ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @keyframes pp-squash-on {
+    0% { scale: 1 1; }
+    40% { scale: 1.4 0.82; }
+    75% { scale: 0.94 1.06; }
+    100% { scale: 1 1; }
+  }
+  @keyframes pp-squash-off {
+    0% { scale: 1 1; }
+    40% { scale: 1.4 0.82; }
+    75% { scale: 0.94 1.06; }
+    100% { scale: 1 1; }
+  }
+
+  /* 2) Pastilla de pestañas: el borde de adelante sale primero, el de atrás la alcanza */
+  .pp-tab-pill {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 1px 1px rgba(15, 23, 42, 0.04);
+  }
+  .pp-tab-pill[data-tone="amber"] { background: var(--color-amber-500, #f59e0b); }
+  .pp-tab-pill[data-tone="green"] { background: var(--color-pp-green, #006b54); box-shadow: none; }
+  .pp-tab-pill[data-ready="true"][data-dir="right"] {
+    transition:
+      right 220ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      left 300ms cubic-bezier(0.3, 0.8, 0.3, 1) 50ms,
+      top 260ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      bottom 260ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      background-color 200ms ease, border-radius 200ms ease;
+  }
+  .pp-tab-pill[data-ready="true"][data-dir="left"] {
+    transition:
+      left 220ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      right 300ms cubic-bezier(0.3, 0.8, 0.3, 1) 50ms,
+      top 260ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      bottom 260ms cubic-bezier(0.3, 0.8, 0.3, 1),
+      background-color 200ms ease, border-radius 200ms ease;
+  }
+
+  /* 3) Esqueleto con brillo, y el mismo barrido destapa el contenido real */
+  .pp-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .pp-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
+    animation: pp-shimmer 1.3s linear infinite;
+  }
+  @keyframes pp-shimmer {
+    to { transform: translateX(100%); }
+  }
+  .pp-reveal {
+    animation: pp-reveal 650ms cubic-bezier(0.4, 0.6, 0.3, 1);
+  }
+  @keyframes pp-reveal {
+    from {
+      -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+      mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+      -webkit-mask-size: 300% 100%;
+      mask-size: 300% 100%;
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
+    }
+    to {
+      -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+      mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+      -webkit-mask-size: 300% 100%;
+      mask-size: 300% 100%;
+      -webkit-mask-position: 0 0;
+      mask-position: 0 0;
+    }
+  }
+
+  /* 4) El botón de pagar se vuelve la barra de progreso y después vuelve */
+  .pp-btn-progress {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .pp-btn-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(255, 255, 255, 0.22);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 250ms ease;
+  }
+  .pp-btn-progress[data-busy="true"] {
+    opacity: 1 !important;
+  }
+  .pp-btn-progress[data-busy="true"]::before {
+    transform: scaleX(0.92);
+    transition: transform 2.6s cubic-bezier(0.1, 0.7, 0.2, 1);
+  }
+
+  /* 5) Mantener apretado para confirmar: si soltás antes, se vacía */
+  .pp-hold {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .pp-hold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: currentColor;
+    opacity: 0.16;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 300ms ease-out;
+  }
+  .pp-hold[data-holding="true"]::before {
+    transform: scaleX(1);
+    transition: transform var(--pp-hold-ms, 900ms) linear;
+  }
+
+  /* 6) Corazón que se llena como un vaso, se mueve y se asienta */
+  .pp-heart-liquid {
+    transform: translateY(24px);
+    transition: transform 450ms ease-in;
+  }
+  .pp-heart[data-filled="true"] .pp-heart-liquid {
+    transform: translateY(0);
+    transition: transform 700ms cubic-bezier(0.25, 1.5, 0.5, 1);
+  }
+  .pp-heart[data-instant="true"] .pp-heart-liquid { transition: none; }
+  .pp-heart[data-slosh="true"] .pp-heart-wave {
+    animation: pp-heart-wave 700ms ease-out;
+  }
+  @keyframes pp-heart-wave {
+    from { transform: translateX(-24px); }
+    to { transform: translateX(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="switch"] > [data-slot="switch-thumb"] { animation: none !important; }
+    .pp-tab-pill[data-ready="true"] { transition: none !important; }
+    .pp-shimmer::after { animation: none; transform: none; opacity: 0.4; }
+    .pp-reveal { animation: none; }
+    .pp-heart-liquid,
+    .pp-heart[data-filled="true"] .pp-heart-liquid { transition: none; }
+    .pp-heart[data-slosh="true"] .pp-heart-wave { animation: none; }
+  }
+}

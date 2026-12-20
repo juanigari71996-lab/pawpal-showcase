@@ -1,0 +1,49 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+package-lock.json
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# wrangler files
+.wrangler
+.dev.vars*
+.env.*
+
+data/.env.local
+.env
+.env.*
+
+# Capacitor / Android
+android/app/release/
+android/app/*.keystore
+android/app/*.jks
+*.keystore
+*.jks
+android/app/google-services.json
+
+# Capacitor / iOS
+ios/App/Pods/
+ios/App/App/GoogleService-Info.plist
+ios/DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/

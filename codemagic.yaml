@@ -1,0 +1,74 @@
+workflows:
+  ios-release:
+    name: PawPal iOS Release
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+
+    environment:
+      groups:
+        - app_store_connect  # ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY (base64)
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: lat.pawpal.app
+      node: 20
+      vars:
+        VITE_CONVEX_URL: https://YOUR-DEPLOYMENT.convex.cloud
+
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+
+    scripts:
+      - name: Install Node dependencies
+        script: |
+          npm install
+
+      - name: Build web assets (production)
+        script: |
+          npx vite build
+
+      - name: Sync Capacitor iOS
+        script: |
+          npx cap sync ios
+
+      - name: Install CocoaPods
+        script: |
+          cd ios/App
+          pod install
+
+      - name: Set up code signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files lat.pawpal.app \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
+
+      - name: Increment build number
+        script: |
+          cd ios/App
+          LATEST_BUILD=$(app-store-connect get-latest-testflight-build-number lat.pawpal.app || echo 0)
+          agvtool new-version -all $((LATEST_BUILD + 1))
+
+      - name: Build IPA
+        script: |
+          cd ios/App
+          xcode-project build-ipa \
+            --workspace App.xcworkspace \
+            --scheme App \
+            --archive-flags="-destination 'generic/platform=iOS'"
+
+    artifacts:
+      - ios/App/build/ios/ipa/*.ipa
+      - ios/App/build/ios/ipa/*.dSYM.zip
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - PawPal Testers

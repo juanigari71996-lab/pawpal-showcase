@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PawPal</string>
+    <string name="title_activity_main">PawPal</string>
+    <string name="package_name">lat.pawpal.app</string>
+    <string name="custom_url_scheme">lat.pawpal.app</string>
+</resources>

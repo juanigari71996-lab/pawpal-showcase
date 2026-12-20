@@ -1,0 +1,224 @@
+<!--
+  ============================================================
+  PAWPAL — REFERENCIA VISUAL DE REDISEÑO (HOME)
+  ============================================================
+  Este archivo es la FUENTE DE VERDAD del nuevo sistema visual.
+  Claude Code debe REPLICAR esta estética en la app React real,
+  NO reinterpretarla. Los valores de color, tipografía, espaciado
+  y la estructura de secciones son deliberados (ADN Revolut).
+
+  Cómo leerlo:
+  - Los :root tokens de abajo son el sistema de diseño completo.
+  - Cada <section> demuestra el "corte de tono seco" (claro/oscuro).
+  - Las fotos referenciadas viven en assets/ (ya optimizadas).
+  - Abrí este archivo en un navegador para ver el objetivo.
+  ============================================================
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PawPal — Design Reference (Home)</title>
+<style>
+  /* ============ DESIGN TOKENS (el sistema completo) ============ */
+  :root{
+    /* Los 3 fondos — el color viene de las FOTOS, no de los fondos */
+    --bg-white:   #FFFFFF;   /* claro */
+    --bg-dark:    #04241C;   /* verde oscuro casi negro */
+    --bg-green:   #006B54;   /* verde marca */
+    /* Acentos — usar con moderación */
+    --cream:      #F5EFE0;
+    --mint:       #7BE8C4;
+    /* Texto */
+    --ink:        #14140F;   /* casi negro, no puro */
+    --ink-soft:   #6B6B63;   /* gris secundario */
+    --on-dark:    #FFFFFF;
+    --on-dark-soft: rgba(255,255,255,0.68);
+    /* Superficies sutiles */
+    --surface:    #F1EFE8;   /* card sobre blanco */
+    --line:       rgba(0,0,0,0.08);
+    --line-dark:  rgba(255,255,255,0.12);
+    /* Radios — pocos, consistentes */
+    --r-card: 20px;
+    --r-pill: 9999px;
+    --r-chip: 12px;
+    /* Espaciado — múltiplos de 4 */
+    --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    font-family: 'Satoshi','Clash Display',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    /* NOTA para Claude Code: reemplazar por una sans geométrica con carácter
+       (Satoshi, Clash Display, General Sans, etc). NO Inter/Geist/Space Grotesk. */
+    background: var(--bg-white);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    max-width: 440px; margin: 0 auto;
+  }
+
+  /* ============ TIPOGRAFÍA (confiada, tracking negativo, weight 500 máx) ============ */
+  .display{
+    font-size: 44px; line-height: 0.98; letter-spacing: -0.03em;
+    font-weight: 500;  /* NUNCA bold en títulos */
+  }
+  .h2{
+    font-size: 30px; line-height: 1.02; letter-spacing: -0.02em; font-weight: 500;
+  }
+  .kicker{
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+  }
+  .lead{ font-size: 17px; line-height: 1.5; font-weight: 400; }
+  .meta{ font-size: 13px; color: var(--ink-soft); font-weight: 400; }
+
+  /* ============ BOTONES (pill, altura uniforme) ============ */
+  .btn{
+    height: 46px; padding: 0 24px; border-radius: var(--r-pill);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 500; border: none; cursor: pointer; gap: 8px;
+  }
+  .btn-light{ background: var(--bg-white); color: var(--bg-dark); }
+  .btn-dark{ background: var(--ink); color: #fff; }
+  .btn-green{ background: var(--bg-green); color: var(--cream); }
+  .btn-ghost{ background: rgba(255,255,255,0.12); color:#fff; border:0.5px solid rgba(255,255,255,0.3); backdrop-filter: blur(16px); }
+
+  /* ============ SECCIONES — CORTE DE TONO SECO (sin degradado) ============ */
+  section{ padding: var(--s10) var(--s5); }
+  .sec-dark{ background: var(--bg-dark); color: var(--on-dark); }
+  .sec-light{ background: var(--bg-white); color: var(--ink); }
+
+  /* ============ COMPONENTES ============ */
+  .hero-photo{
+    width: 100%; height: 300px; object-fit: cover; border-radius: var(--r-card);
+    margin-top: var(--s6); display:block;
+  }
+  .service-grid{ display:grid; grid-template-columns:1fr 1fr; gap: var(--s3); margin-top: var(--s6); }
+  .service{
+    border-radius: var(--r-card); overflow:hidden; position:relative; aspect-ratio: 3/4;
+    display:flex; align-items:flex-end; padding: var(--s4);
+  }
+  .service img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .service .scrim{ position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.55), transparent 55%); }
+  .service .label{ position:relative; color:#fff; }
+  .service .label b{ font-size:18px; font-weight:500; display:block; letter-spacing:-0.01em; }
+  .service .label span{ font-size:12px; opacity:0.85; }
+
+  .sitter{
+    background: rgba(255,255,255,0.06); border:0.5px solid var(--line-dark);
+    border-radius: var(--r-card); padding: var(--s4);
+    display:flex; align-items:center; gap: var(--s4); margin-bottom: var(--s3);
+  }
+  .sitter .ph{ width:56px; height:56px; border-radius:16px; object-fit:cover; flex-shrink:0; }
+  .sitter .name{ font-size:16px; font-weight:500; color:#fff; display:flex; align-items:center; gap:6px; }
+  .sitter .sub{ font-size:13px; color:var(--on-dark-soft); margin-top:2px; }
+  .sitter .rate{ margin-left:auto; font-size:15px; color:#fff; }
+
+  .verified-chip{
+    position:absolute; bottom:12px; left:12px;
+    background: var(--bg-green); color: var(--cream);
+    border-radius: 8px; padding:5px 12px; font-size:12px; font-weight:500;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ========== HEADER — logo + acceso a login/registro. Sobre el hero oscuro ==========
+       NOTA Claude Code: en WEB este header va arriba (sticky). En APP nativa, el patrón
+       es distinto: login/registro suele estar como botones dentro del hero o en un tab,
+       no en un header web. Adaptá según Capacitor.isNativePlatform(). -->
+  <header style="background:var(--bg-dark); display:flex; align-items:center; justify-content:space-between; padding:var(--s5) var(--s5) 0;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="width:32px; height:32px; border-radius:9px; background:var(--bg-green); display:flex; align-items:center; justify-content:center; color:var(--cream); font-size:16px;">🐾</div>
+      <span style="color:#fff; font-size:18px; font-weight:500; letter-spacing:-0.02em;">PawPal</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:var(--s3);">
+      <a href="#" style="color:var(--on-dark-soft); font-size:14px; text-decoration:none;">Iniciar sesión</a>
+      <button class="btn btn-light" style="height:38px; padding:0 18px; font-size:14px;">Registrarse</button>
+    </div>
+  </header>
+
+  <!-- ========== HERO — sección OSCURA. Tipografía grande, foto protagonista ========== -->
+  <section class="sec-dark" style="padding-top:var(--s8)">
+    <p class="kicker" style="color:var(--mint)">Cuidado de mascotas</p>
+    <h1 class="display" style="margin-top:var(--s5)">El cuidado<br>que merece</h1>
+    <p class="lead" style="color:var(--on-dark-soft); margin-top:var(--s4); max-width:30ch">
+      Cuidadores verificados cerca tuyo. Reservá en minutos.
+    </p>
+    <div style="display:flex; gap:var(--s3); margin-top:var(--s6)">
+      <button class="btn btn-light">Buscar cuidador</button>
+      <button class="btn btn-ghost" style="width:46px; padding:0">♡</button>
+    </div>
+    <img class="hero-photo" src="assets/hero-cuidadora.jpg" alt="Cuidadora feliz con dos perros">
+  </section>
+
+  <!-- ========== SERVICIOS — CORTE SECO a sección CLARA. Fotos reales en cards ========== -->
+  <section class="sec-light">
+    <h2 class="h2">Todo en un lugar</h2>
+    <p class="meta" style="margin-top:6px">Elegí el servicio para tu mascota</p>
+    <div class="service-grid">
+      <div class="service">
+        <img src="assets/paseo-perros.jpg" alt="Paseo">
+        <div class="scrim"></div>
+        <div class="label"><b>Paseo</b><span>Desde $2.500</span></div>
+      </div>
+      <div class="service">
+        <img src="assets/hospedaje-beagle.jpg" alt="Hospedaje">
+        <div class="scrim"></div>
+        <div class="label"><b>Hospedaje</b><span>Desde $4.500</span></div>
+      </div>
+      <div class="service">
+        <img src="assets/guarderia-perros.jpg" alt="Guardería">
+        <div class="scrim"></div>
+        <div class="label"><b>Guardería</b><span>Día completo</span></div>
+      </div>
+      <div class="service">
+        <img src="assets/gato-ventana.jpg" alt="Cuidado a domicilio">
+        <div class="scrim"></div>
+        <div class="label"><b>A domicilio</b><span>En su hogar</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CUIDADORES — CORTE SECO de nuevo a OSCURO ========== -->
+  <section class="sec-dark">
+    <p class="kicker" style="color:var(--mint)">Cuidadores destacados</p>
+    <h2 class="h2" style="color:#fff; margin-top:var(--s4)">Gente de confianza</h2>
+    <div style="margin-top:var(--s6)">
+      <!-- NOTA Claude Code: el avatar es la FOTO DE PERFIL REAL del cuidador (persona),
+           que sube al registrarse. Mientras no haya foto, placeholder con inicial (como
+           WhatsApp/Google). NUNCA una foto de mascota ni foto de stock de persona. -->
+      <div class="sitter">
+        <div class="ph" style="background:var(--bg-green); display:flex; align-items:center; justify-content:center; color:var(--cream); font-size:22px; font-weight:500;">M</div>
+        <div>
+          <div class="name">Martina G. <span style="color:var(--mint)">✓</span></div>
+          <div class="sub">Palermo · Paseo, guardería</div>
+        </div>
+        <div class="rate">★ 4.9</div>
+      </div>
+      <div class="sitter">
+        <div class="ph" style="background:#0F5A46; display:flex; align-items:center; justify-content:center; color:var(--cream); font-size:22px; font-weight:500;">T</div>
+        <div>
+          <div class="name">Tomás R. <span style="color:var(--mint)">✓</span></div>
+          <div class="sub">Belgrano · Hospedaje</div>
+        </div>
+        <div class="rate">★ 5.0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CONFIANZA — CORTE SECO a CLARO. Foto emocional grande ========== -->
+  <section class="sec-light">
+    <h2 class="h2">Tranquilidad<br>en cada reserva</h2>
+    <p class="meta" style="margin-top:var(--s4); max-width:34ch">
+      Cada cuidador pasa por verificación de identidad. Pagos protegidos y reseñas reales.
+    </p>
+    <div style="position:relative; margin-top:var(--s6)">
+      <img src="assets/confianza-perfil.jpg" alt="Momento de confianza"
+           style="width:100%; height:360px; object-fit:cover; border-radius:var(--r-card)">
+    </div>
+    <button class="btn btn-green" style="margin-top:var(--s6); width:100%">Empezar ahora</button>
+  </section>
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F7F7F5" />
+    <!-- 23/11, ítem 20 (VELOCIDAD-4): abrir antes las conexiones a Convex y a las tipografías, y bajar el logo de la pantalla de carga -->
+    <link rel="preconnect" href="%VITE_CONVEX_URL%" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link rel="preload" href="/logo-96.png" as="image" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" />
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600&display=swap" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>PawPal</title>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Se ve mientras baja el JS; React lo reemplaza al arrancar (igual a PantallaCargando) -->
+      <div role="status" aria-label="Cargando PawPal" style="min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#F7F7F5;color:#0F172A;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+        <img src="/logo-96.png" alt="" width="64" height="64" style="border-radius:16px" />
+        <span style="font-size:20px;font-weight:700;letter-spacing:-0.025em">PawPal</span>
+      </div>
+    </div>
+    <script>
+        // Post errors to parent window (for Surgent preview integration)
+        window._errorsSent = new Set();
+        function postErrorToParent(message, stack, source) {
+          // Dedupe errors
+          var key = (message || '').slice(0, 100);
+          if (window._errorsSent.has(key)) return;
+          window._errorsSent.add(key);
+          setTimeout(function() { window._errorsSent.delete(key); }, 5000);
+
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'error',
+              payload: {
+                message: message,
+                stack: stack,
+                url: window.location.href,
+                timestamp: new Date().toISOString(),
+                source: source || 'global'
+              }
+            }, '*');
+          }
+        }
+
+        // Catch errors before app loads (e.g., module resolution failures)
+        window.addEventListener('error', function(event) {
+          if (window.errorReporterReady) return;
+          // Skip cross-origin "Script error" — browser strips details, nothing actionable
+          if (!event.error && /^script error\.?$/i.test(event.message || '')) return;
+          var message = event.message || (event.error && event.error.message) || 'Unknown error';
+          var stack = event.error ? event.error.stack : null;
+          postErrorToParent(message, stack, 'global');
+        }, true);
+
+        // Catch unhandled promise rejections (dynamic import failures)
+        window.addEventListener('unhandledrejection', function(event) {
+          if (window.errorReporterReady) return;
+          var reason = event.reason || {};
+          var message = reason.message || String(reason) || 'Unhandled Promise Rejection';
+          // Skip generic rejections with no useful info
+          if (/^script error\.?$/i.test(message)) return;
+          var stack = reason.stack || null;
+          postErrorToParent(message, stack, 'promise');
+        });
+
+        // Catch module preload errors (Vite dynamic imports)
+        window.addEventListener('vite:preloadError', function(event) {
+          var message = 'Failed to load module: ' + (event.payload || 'unknown');
+          postErrorToParent(message, null, 'preload');
+        });
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
